@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha Tormenta 20 - Rihaki Ernesto</title>
+    <style>
+        :root {
+            --bg-principal: #0c0c0e;
+            --bg-card: #18181c;
+            --bg-input: #23232a;
+            --accent-color: #a61c1c; /* Vermelho Carmesim de Tormenta 20 */
+            --accent-glow: rgba(166, 28, 28, 0.4);
+            --text-color: #e6e6e6;
+            --text-muted: #9a9ab0;
+            --border-style: 2px solid #3a3a48;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif; /* Tom mais fantasia/medieval */
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ficha-container {
+            flex: 3;
+            padding: 20px;
+            overflow-y: auto;
+            height: 100%;
+        }
+
+        .historico-container {
+            flex: 1;
+            background-color: #0f0f12;
+            border-left: var(--border-style);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Cabeçalho Estilo PDF com Estrela de Davi */
+        .header-personagem {
+            background: linear-gradient(135deg, var(--bg-card), #22222a);
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border: var(--border-style);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Estrela de Davi no Canto */
+        .estrela-davi-container {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            opacity: 0.7;
+        }
+        .star-davi {
+            width: 45px;
+            height: 45px;
+        }
+
+        .info-dados h1 {
+            color: var(--accent-color);
+            font-size: 26px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .info-dados p {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-family: sans-serif;
+        }
+
+        /* Controle de Nível */
+        .level-control {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: sans-serif;
+            font-size: 14px;
+        }
+        .level-control input {
+            background: var(--bg-input);
+            border: 1px solid var(--accent-color);
+            color: #fff;
+            padding: 4px 8px;
+            width: 60px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-barres {
+            display: flex;
+            gap: 15px;
+            margin-right: 50px; /* Descolar da Estrela */
+            font-family: sans-serif;
+        }
+
+        .status-box {
+            background: var(--bg-principal);
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid #3d3d4e;
+            text-align: center;
+            min-width: 95px;
+        }
+
+        .status-box span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .status-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            width: 40px;
+        }
+
+        /* Atributos Estilo Caixas do PDF */
+        .grid-atributos {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-atributo {
+            background-color: var(--bg-card);
+            border: var(--border-style);
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card-atributo:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .card-atributo .nome-at {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: bold;
+            font-family: sans-serif;
+        }
+
+        .card-atributo .mod-at {
+            font-size: 26px;
+            font-weight: bold;
+            color: #fff;
+            margin: 5px 0;
+        }
+
+        /* Grid Layout */
+        .conteudo-flex {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+
+        .secao {
+            background-color: var(--bg-card);
+            border: var(--border-style);
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .secao h2 {
+            font-size: 16px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Lista de Perícias */
+        .lista-pericias {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+            font-family: sans-serif;
+        }
+
+        .item-pericia {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-principal);
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #2d2d38;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .item-pericia:hover {
+            border-color: var(--accent-color);
+            background-color: #241616;
+        }
+
+        .pericia-nome {
+            font-size: 14px;
+        }
+
+        .pericia-total {
+            font-weight: bold;
+            color: #fff;
+            background: var(--accent-color);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        /* Painel de Componentes de Combate */
+        .item-ataque {
+            background: var(--bg-principal);
+            border: 1px solid #3d3d4e;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .ataque-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .ataque-botoes {
+            display: flex;
+            gap: 10px;
+            font-family: sans-serif;
+        }
+
+        .btn-roll {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid #4a4a5a;
+            color: var(--text-color);
+            padding: 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-roll:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+        }
+
+        /* Formulário de Criação de Habilidades */
+        .form-habilidade {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+            font-family: sans-serif;
+        }
+        .form-habilidade input, .form-habilidade textarea {
+            background: var(--bg-input);
+            border: 1px solid #4a4a5a;
+            color: #fff;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .form-habilidade textarea {
+            resize: vertical;
+            height: 60px;
+        }
+        .btn-add {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-add:hover {
+            background: #cd2828;
+        }
+
+        /* Histórico Log */
+        .historico-titulo {
+            font-size: 16px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .lista-rolagens {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: sans-serif;
+        }
+
+        .card-rolagem {
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-color);
+            padding: 12px;
+            border-radius: 0 4px 4px 0;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .rolagem-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .rolagem-resultado {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .rolagem-detalhe {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .btn-limpar {
+            background: transparent;
+            border: 1px solid #4a4a5a;
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 12px;
+            font-family: sans-serif;
+        }
+        .btn-limpar:hover {
+            color: #fff;
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="ficha-container">
+        
+        <div class="header-personagem">
+            <div class="info-dados">
+                <h1>Rihaki Ernesto</h1>
+                <p>Suraggel (Aggelus) • Nômade • Bucaneiro • Devoto de Nimb</p>
+                <div class="level-control">
+                    <label for="inputNivel"><strong>NÍVEL:</strong></label>
+                    <input type="number" id="inputNivel" value="7" min="1" max="20" onchange="atualizarNivel()">
+                </div>
+            </div>
+            
+            <div class="status-barres">
+                <div class="status-box">
+                    <span>Vida (PV)</span>
+                    <input type="number" value="42"> / 56
+                </div>
+                <div class="status-box">
+                    <span>Mana (PM)</span>
+                    <input type="number" value="21"> / 21
+                </div>
+                <div class="status-box" style="border-color: var(--accent-color);">
+                    <span>Defesa</span>
+                    <div style="font-size: 18px; font-weight: bold; margin-top: 3px; color: #fff;">23</div>
+                </div>
+            </div>
+
+            <div class="estrela-davi-container">
+                <svg class="star-davi" viewBox="0 0 100 100">
+                    <polygon points="50,5 90,75 10,75" fill="none" stroke="var(--accent-color)" stroke-width="5"/>
+                    <polygon points="50,95 10,25 90,25" fill="none" stroke="var(--accent-color)" stroke-width="5"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="grid-atributos">
+            <div class="card-atributo" onclick="rolarDado('Teste de FOR', 1, 20, 0)">
+                <div class="nome-at">FOR</div>
+                <div class="mod-at">+0</div>
+            </div>
+            <div class="card-atributo" onclick="rolarDado('Teste de DES', 1, 20, 6)">
+                <div class="nome-at">DES</div>
+                <div class="mod-at">+6</div>
+            </div>
+            <div class="card-atributo" onclick="rolarDado('Teste de CON', 1, 20, 3)">
+                <div class="nome-at">CON</div>
+                <div class="mod-at">+3</div>
+            </div>
+            <div class="card-atributo" onclick="rolarDado('Teste de INT', 1, 20, -1)">
+                <div class="nome-at">INT</div>
+                <div class="mod-at">-1</div>
+            </div>
+            <div class="card-atributo" onclick="rolarDado('Teste de SAB', 1, 20, 0)">
+                <div class="nome-at">SAB</div>
+                <div class="mod-at">+0</div>
+            </div>
+            <div class="card-atributo" onclick="rolarDado('Teste de CAR', 1, 20, 4)">
+                <div class="nome-at">CAR</div>
+                <div class="mod-at">+4</div>
+            </div>
+        </div>
+
+        <div class="conteudo-flex">
+            <div class="secao">
+                <h2>Perícias</h2>
+                <div class="lista-pericias" id="containerPericias">
+                    <div class="item-pericia" data-base="9" onclick="rolarDado('Acrobacia', 1, 20, 9)"><span class="pericia-nome">Acrobacia</span><span class="pericia-total">+9</span></div>
+                    <div class="item-pericia" data-base="11" onclick="rolarDado('Adestramento', 1, 20, 11)"><span class="pericia-nome">Adestramento</span><span class="pericia-total">+11</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Atletismo', 1, 20, 3)"><span class="pericia-nome">Atletismo</span><span class="pericia-total">+3</span></div>
+                    <div class="item-pericia" data-base="7" onclick="rolarDado('Atuação', 1, 20, 7)"><span class="pericia-nome">Atuação</span><span class="pericia-total">+7</span></div>
+                    <div class="item-pericia" data-base="13" onclick="rolarDado('Cavalgar', 1, 20, 13)"><span class="pericia-nome">Cavalgar</span><span class="pericia-total">+13</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Conhecimento', 1, 20, 0)"><span class="pericia-nome">Conhecimento</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Cura', 1, 20, 3)"><span class="pericia-nome">Cura</span><span class="pericia-total">+3</span></div>
+                    <div class="item-pericia" data-base="7" onclick="rolarDado('Diplomacia', 1, 20, 7)"><span class="pericia-nome">Diplomacia</span><span class="pericia-total">+7</span></div>
+                    <div class="item-pericia" data-base="7" onclick="rolarDado('Enganação', 1, 20, 7)"><span class="pericia-nome">Enganação</span><span class="pericia-total">+7</span></div>
+                    <div class="item-pericia" data-base="10" onclick="rolarDado('Fortitude', 1, 20, 10)"><span class="pericia-nome">Fortitude</span><span class="pericia-total">+10</span></div>
+                    <div class="item-pericia" data-base="9" onclick="rolarDado('Furtividade', 1, 20, 9)"><span class="pericia-nome">Furtividade</span><span class="pericia-total">+9</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Guerra', 1, 20, 0)"><span class="pericia-nome">Guerra</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="13" onclick="rolarDado('Iniciativa', 1, 20, 13)"><span class="pericia-nome">Iniciativa</span><span class="pericia-total">+13</span></div>
+                    <div class="item-pericia" data-base="7" onclick="rolarDado('Intimidação', 1, 20, 7)"><span class="pericia-nome">Intimidação</span><span class="pericia-total">+7</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Intuição', 1, 20, 3)"><span class="pericia-nome">Intuição</span><span class="pericia-total">+3</span></div>
+                    <div class="item-pericia" data-base="2" onclick="rolarDado('Investigação', 1, 20, 2)"><span class="pericia-nome">Investigação</span><span class="pericia-total">+2</span></div>
+                    <div class="item-pericia" data-base="11" onclick="rolarDado('Jogatina', 1, 20, 11)"><span class="pericia-nome">Jogatina</span><span class="pericia-total">+11</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Ladinagem', 1, 20, 0)"><span class="pericia-nome">Ladinagem</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="13" onclick="rolarDado('Luta', 1, 20, 13)"><span class="pericia-nome">Luta</span><span class="pericia-total">+13</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Misticismo', 1, 20, 0)"><span class="pericia-nome">Misticismo</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Nobreza', 1, 20, 0)"><span class="pericia-nome">Nobreza</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="6" onclick="rolarDado('Ofício (Engenheiro)', 1, 20, 6)"><span class="pericia-nome">Ofício (Engenheiro)</span><span class="pericia-total">+6</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Percepção', 1, 20, 3)"><span class="pericia-nome">Percepção</span><span class="pericia-total">+3</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Pilotagem', 1, 20, 0)"><span class="pericia-nome">Pilotagem</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="13" onclick="rolarDado('Pontaria', 1, 20, 13)"><span class="pericia-nome">Pontaria</span><span class="pericia-total">+13</span></div>
+                    <div class="item-pericia" data-base="14" onclick="rolarDado('Reflexos', 1, 20, 14)"><span class="pericia-nome">Reflexos</span><span class="pericia-total">+14</span></div>
+                    <div class="item-pericia" data-base="0" onclick="rolarDado('Religião', 1, 20, 0)"><span class="pericia-nome">Religião</span><span class="pericia-total">+0</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Sobrevivência', 1, 20, 3)"><span class="pericia-nome">Sobrevivência</span><span class="pericia-total">+3</span></div>
+                    <div class="item-pericia" data-base="3" onclick="rolarDado('Vontade', 1, 20, 3)"><span class="pericia-nome">Vontade</span><span class="pericia-total">+3</span></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="secao">
+                    <h2>Ataques</h2>
+                    <div class="item-ataque">
+                        <div class="ataque-header">
+                            <span>⚔️ Espada Longa</span>
+                            <span style="color:var(--text-muted); font-size:12px;">Crit: 19 | Corte</span>
+                        </div>
+                        <div class="ataque-botoes">
+                            <button class="btn-roll" onclick="rolarDado('Ataque: Espada Longa', 1, 20, 6)">Ataque (+6)</button>
+                            <button class="btn-roll" onclick="rolarDado('Dano: Espada Longa', 1, 10, 4)">Dano (1d10+4)</button>
+                        </div>
+                    </div>
+                    <div class="item-ataque">
+                        <div class="ataque-header">
+                            <span>🪵 Bordão</span>
+                            <span style="color:var(--text-muted); font-size:12px;">Crit: x2 | Impacto</span>
+                        </div>
+                        <div class="ataque-botoes">
+                            <button class="btn-roll" onclick="rolarDado('Ataque: Bordão', 1, 20, 6)">Ataque (+6)</button>
+                            <button class="btn-roll" onclick="rolarDado('Dano: Bordão', 1, 6, 4)">Dano (1d6+4)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="secao">
+                    <h2>Habilidades de Classe & Poderes</h2>
+                    <div id="listaHabilidadesContainer">
+                        <div class="item-ataque" style="background: rgba(255,255,255,0.01)">
+                            <div class="ataque-header"><span>✨ Audácia</span></div>
+                            <p style="font-size:12px; color:var(--text-muted);">Gaste 2 PM para receber +4 (Carisma) em um teste de perícia.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-habilidade">
+                        <strong style="font-size:13px; color: var(--accent-color)">+ Adicionar Nova Habilidade</strong>
+                        <input type="text" id="nomeHabilidadeInput" placeholder="Nome da Habilidade/Poder">
+                        <textarea id="descHabilidadeInput" placeholder="Escreva aqui o efeito da habilidade..."></textarea>
+                        <button class="btn-add" onclick="adicionarNovaHabilidade()">Adicionar à Ficha</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="historico-container">
+        <div class="historico-titulo">Console de Dados</div>
+        <div class="lista-rolagens" id="logDados"></div>
+        <button class="btn-limpar" onclick="limparLog()">Limpar Histórico</button>
+    </div>
+</div>
+
+<script>
+    // Sistema Automático de Subir de Nível
+    function atualizarNivel() {
+        const nivelAtual = parseInt(document.getElementById('inputNivel').value) || 7;
+        const baselineLvl = 7; // Rihaki Ernesto é nível 7 no PDF original
+        const diferenca = nivelAtual - baselineLvl;
+
+        // Captura todas as perícias listadas
+        const itensPericia = document.querySelectorAll('.item-pericia');
+        
+        itensPericia.forEach(item => {
+            const baseValue = parseInt(item.getAttribute('data-base'));
+            const nomePericia = item.querySelector('.pericia-nome').innerText;
+            
+            // Soma 1 por nível acima da base (ou subtrai se for menor)
+            const novoValorTotal = baseValue + diferenca;
+            
+            // Atualiza o display visual na tela
+            item.querySelector('.pericia-total').innerText = (novoValorTotal >= 0 ? '+' : '') + novoValorTotal;
+            
+            // Atualiza dinamicamente a fórmula do dado ao clicar
+            item.setAttribute('onclick', `rolarDado('${nomePericia}', 1, 20, ${novoValorTotal})`);
+        });
+    }
+
+    // Criador Dinâmico de Habilidades
+    function adicionarNovaHabilidade() {
+        const nome = document.getElementById('nomeHabilidadeInput').value.trim();
+        const descricao = document.getElementById('descHabilidadeInput').value.trim();
+
+        if (nome === "") {
+            alert("Por favor, dê um nome para a sua habilidade!");
+            return;
+        }
+
+        const container = document.getElementById('listaHabilidadesContainer');
+        
+        // Criando a estrutura da nova habilidade
+        const novaHabiCard = document.createElement('div');
+        novaHabiCard.className = 'item-ataque';
+        novaHabiCard.style.background = 'rgba(255,255,255,0.01)';
+        novaHabiCard.innerHTML = `
+            <div class="ataque-header">
+                <span>✨ ${nome}</span>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted);">${descricao || 'Sem descrição inserida.'}</p>
+        `;
+
+        container.appendChild(novaHabiCard);
+
+        // Limpa as caixas de texto
+        document.getElementById('nomeHabilidadeInput').value = "";
+        document.getElementById('descHabilidadeInput').value = "";
+    }
+
+    // Motor de Rolagem de Dados
+    function rolarDado(nomeTeste, qtdDados, facesDado, modificador) {
+        let resultados = [];
+        let somaDados = 0;
+
+        for (let i = 0; i < qtdDados; i++) {
+            let valor = Math.floor(Math.random() * facesDado) + 1;
+            resultados.push(valor);
+            somaDados += valor;
+        }
+
+        let totalFinal = somaDados + modificador;
+        const logDados = document.getElementById('logDados');
+        const card = document.createElement('div');
+        card.className = 'card-rolagem';
+
+        let sinalMod = modificador >= 0 ? ` + ${modificador}` : ` - ${Math.abs(modificador)}`;
+        if (modificador === 0) sinalMod = '';
+
+        card.innerHTML = `
+            <div class="rolagem-label">${nomeTeste}</div>
+            <div class="rolagem-resultado">${totalFinal}</div>
+            <div class="rolagem-detalhe">Dado: [${resultados.join(', ')}]${sinalMod} (${qtdDados}d${facesDado})</div>
+        `;
+
+        logDados.insertBefore(card, logDados.firstChild);
+    }
+
+    function limparLog() {
+        document.getElementById('logDados').innerHTML = '';
+    }
+</script>
+</body>
+</html>
